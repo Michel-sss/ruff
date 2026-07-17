@@ -183,6 +183,29 @@ mod tests {
     }
 
     #[test]
+    fn add_ignore_does_not_append_to_trailing_reason() {
+        let test = CodeActionTest::with_source(
+            r#"
+            b = <START>a<END> / 10  # ty:ignore[] tracked by [123]
+        "#,
+        );
+
+        assert_snapshot!(test.code_actions(&UNRESOLVED_REFERENCE), @"
+        info[code-action]: Ignore 'unresolved-reference' for this line
+         --> main.py:2:5
+          |
+        2 | b = a / 10  # ty:ignore[] tracked by [123]
+          |     ^
+          |
+          |
+        1 |
+          - b = a / 10  # ty:ignore[] tracked by [123]
+        2 + b = a / 10  # ty:ignore[] tracked by [123]  # ty:ignore[unresolved-reference]
+          |
+        ");
+    }
+
+    #[test]
     fn add_ignore_does_not_update_preceding_own_line_suppression() {
         let test = CodeActionTest::with_source(
             r#"
